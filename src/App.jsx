@@ -13,7 +13,7 @@ import './App.css'
 const WEDDING_DATE = new Date('2027-12-16T12:00:00+02:00')
 
 const gallery = [
-  { src: portrait, alt: 'Sibusiso and Zinhle in their formal wedding portrait', position: 'center 28%' },
+  { src: photo05, alt: 'Sibusiso and Zinhle in their formal wedding portrait', position: 'center 28%' },
   { src: photo05, alt: 'Sibusiso and Zinhle together in the Avianto courtyard', position: 'center' },
   { src: photo03, alt: 'Sibusiso and Zinhle beside the Avianto garden fountain', position: 'center' },
   { src: photo04, alt: 'Sibusiso and Zinhle beneath the garden pergola', position: 'center' },
@@ -258,7 +258,7 @@ function App() {
       </button>
 
       <section className="hero-section">
-        <div className="hero-photo"><img src={portrait} alt="Sibusiso and Zinhle dressed for their wedding" /></div><div className="hero-overlay" />
+        <div className="hero-photo"><img src={photo05} alt="Sibusiso and Zinhle dressed for their wedding" /></div><div className="hero-overlay" />
         <Floral className="hero-floral floral-one" /><Floral className="hero-floral floral-two" />
         <div className="hero-copy"><p className="overline">Together with their families</p><div className="monogram"><span>S</span><i>&amp;</i><span>Z</span></div><h1><span>Sibusiso</span><em>&amp;</em><span>Zinhle</span></h1><div className="hero-rule"><i /><Icon name="heart" size={15} /><i /></div><p className="hero-date">16 · 12 · 2027</p><p className="hero-place">Avianto · Muldersdrift</p></div>
         <button className="scroll-cue" onClick={() => document.querySelector('#invitation').scrollIntoView({ behavior: 'smooth' })}><span>Begin our story</span><i /></button>
