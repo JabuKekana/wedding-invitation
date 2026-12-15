@@ -13,7 +13,6 @@ import './App.css'
 const WEDDING_DATE = new Date('2027-12-16T12:00:00+02:00')
 
 const gallery = [
-  { src: photo05, alt: 'Sibusiso and Zinhle in their formal wedding portrait', position: 'center 28%' },
   { src: photo05, alt: 'Sibusiso and Zinhle together in the Avianto courtyard', position: 'center' },
   { src: photo03, alt: 'Sibusiso and Zinhle beside the Avianto garden fountain', position: 'center' },
   { src: photo04, alt: 'Sibusiso and Zinhle beneath the garden pergola', position: 'center' },
