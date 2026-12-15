@@ -14,10 +14,10 @@ const WEDDING_DATE = new Date('2027-12-16T12:00:00+02:00')
 
 const gallery = [
   { src: portrait, alt: 'Sibusiso and Zinhle in their formal wedding portrait', position: 'center 28%' },
-  { src: photo02, alt: 'Sibusiso and Zinhle together in the Avianto courtyard', position: 'center' },
+  { src: photo05, alt: 'Sibusiso and Zinhle together in the Avianto courtyard', position: 'center' },
   { src: photo03, alt: 'Sibusiso and Zinhle beside the Avianto garden fountain', position: 'center' },
   { src: photo04, alt: 'Sibusiso and Zinhle beneath the garden pergola', position: 'center' },
-  { src: photo05, alt: 'Sibusiso and Zinhle on the estate staircase', position: 'center' },
+  { src: photo02, alt: 'Sibusiso and Zinhle on the estate staircase', position: 'center' },
   { src: photo06, alt: 'Sibusiso and Zinhle in the Avianto gardens', position: 'center' },
 ]
 
@@ -269,7 +269,7 @@ function App() {
         <div className="invitation-card reveal"><span className="tiny-label">You are warmly invited</span><h2>To celebrate our love</h2><p className="script-copy">With grateful hearts, we invite you to witness the beginning of our forever and share in a day filled with joy, family and love.</p><div className="names-lockup"><strong>Sibusiso Mabunda</strong><em>&amp;</em><strong>Zinhle Mabunda</strong></div><div className="date-lockup"><span>Thursday</span><strong>16</strong><span>December<br />2027</span></div><p className="time-copy">From twelve o’clock in the afternoon<br />until six o’clock in the evening</p><button className="button button-primary" onClick={() => setRsvpOpen(true)}>RSVP to our day</button></div>
       </section>
 
-      <section className="story-section page-section"><div className="story-photo reveal"><img src={photo04} alt="Sibusiso and Zinhle sharing a moment beside the Avianto fountain" /><span>Our next chapter</span></div><div className="story-copy reveal"><SectionTitle eyebrow="A love worth celebrating">Our forever begins</SectionTitle><p>Every journey has a moment that changes everything. Ours was built in laughter, patience, friendship and a thousand ordinary days that became extraordinary together.</p><blockquote>“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></blockquote><p>Now, surrounded by the people who shaped us, we cannot wait to say “I do”.</p></div></section>
+      <section className="story-section page-section"><div className="story-photo reveal"><img src={photo05} alt="Sibusiso and Zinhle sharing a moment beside the Avianto fountain" /><span>Our next chapter</span></div><div className="story-copy reveal"><SectionTitle eyebrow="A love worth celebrating">Our forever begins</SectionTitle><p>Every journey has a moment that changes everything. Ours was built in laughter, patience, friendship and a thousand ordinary days that became extraordinary together.</p><blockquote>“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></blockquote><p>Now, surrounded by the people who shaped us, we cannot wait to say “I do”.</p></div></section>
 
       <section className="details-section page-section"><SectionTitle eyebrow="Save the date">The celebration</SectionTitle><div className="details-grid"><article className="detail-card reveal"><Icon name="calendar" size={28} /><span>When</span><h3>Thursday, 16 December 2027</h3><p>12:00 — 18:00</p><button className="text-button" onClick={addCalendar}>Add to calendar</button></article><article className="detail-card detail-card-featured reveal"><Icon name="pin" size={28} /><span>Where</span><h3>Avianto</h3><p>69 Driefontein Road<br />Muldersdrift</p><a className="text-button" href="https://www.google.com/maps/dir/?api=1&destination=Avianto%2C+69+Driefontein+Road%2C+Muldersdrift" target="_blank" rel="noreferrer">Get directions</a></article><article className="detail-card reveal"><Icon name="heart" size={28} /><span>Dress code</span><h3>Summer Formal</h3><p>Champagne · Sage · Neutrals<br /><small>Please reserve ivory for the bride</small></p><div className="swatches"><i /><i /><i /><i /></div></article></div></section>
 
