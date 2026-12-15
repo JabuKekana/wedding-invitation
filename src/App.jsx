@@ -1,54 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from './assets/sibusiso-zinhle-portrait.png'
 import photo02 from './assets/sibusiso-zinhle-02-courtyard.png'
-import photo03 from './assets/sibusiso-zinhle-03-closeup.png'
-import photo04 from './assets/sibusiso-zinhle-04-fountain.png'
-import photo05 from './assets/sibusiso-zinhle-05-golden-tree.png'
-import photo06 from './assets/sibusiso-zinhle-06-toast.png'
-import photo07 from './assets/sibusiso-zinhle-07-staircase.png'
-import photo08 from './assets/sibusiso-zinhle-08-pergola.png'
-import photo09 from './assets/sibusiso-zinhle-09-sunset.png'
-import photo10 from './assets/sibusiso-zinhle-10-dance.png'
-import photo11 from './assets/sibusiso-zinhle-11-archway.png'
-import photo12 from './assets/sibusiso-zinhle-12-estate-arrival.png'
+import photo03 from './assets/sibusiso-zinhle-03-fountain.png'
+import photo04 from './assets/sibusiso-zinhle-04-pergola.png'
+import photo05 from './assets/sibusiso-zinhle-05-staircase.png'
+import photo06 from './assets/sibusiso-zinhle-06-garden.png'
 import aviantoVenue from './assets/avianto-venue-details.jpeg'
 import weddingSong from './assets/Ed Sheeran - Perfect.mp3'
+import { createRsvp, createWish, getSchedule, getWishes } from './api'
 import './App.css'
 
 const WEDDING_DATE = new Date('2027-12-16T12:00:00+02:00')
 
-const initialWishes = [
-  { name: 'Jabu kekana', message: 'May your home always be filled with laughter, prayer and a love that grows gentler every year.', date: '18 November 2026' },
-  { name: 'Lwando Cossa', message: 'Sibusiso and Zinhle, may this beautiful chapter be the beginning of your greatest adventure. Siyajabula nani!', date: '19 November 2026' },
-  { name: 'Lerato Molefe', message: 'Wishing you a lifetime of choosing each other, dancing in the kitchen and celebrating every little win.', date: '21 November 2026' },
-  { name: 'Thabiso & Nandi Khumalo', message: 'May the love surrounding you on this day follow you into every season of your marriage. Re a le lebogisa!', date: '23 November 2026' },
-]
-
-const schedule = [
-  ['12:00', 'Guest arrival & welcome drinks'],
-  ['12:30', 'Wedding ceremony'],
-  ['13:30', 'Family photographs & canapés'],
-  ['14:30', 'Newlyweds’ grand entrance'],
-  ['15:00', 'Lunch, speeches & toasts'],
-  ['16:30', 'Cake cutting & first dance'],
-  ['17:00', 'Celebration on the dance floor'],
-  ['18:00', 'A beautiful farewell'],
-]
-
 const gallery = [
   { src: portrait, alt: 'Sibusiso and Zinhle in their formal wedding portrait', position: 'center 28%' },
-  { src: photo02, alt: 'Sibusiso and Zinhle walking through the Avianto courtyard', position: 'center' },
-  { src: photo03, alt: 'A close portrait of Sibusiso and Zinhle', position: 'center' },
-  { src: photo04, alt: 'Sibusiso and Zinhle beside the garden fountain', position: 'center' },
-  { src: photo05, alt: 'Sibusiso and Zinhle beneath a golden garden tree', position: 'center' },
-  { src: photo06, alt: 'Sibusiso and Zinhle sharing a champagne toast', position: 'center' },
-  { src: photo07, alt: 'Sibusiso and Zinhle on the estate staircase', position: 'center' },
-  { src: photo08, alt: 'Sibusiso and Zinhle laughing under the pergola', position: 'center' },
-  { src: photo09, alt: 'Sibusiso and Zinhle at sunset', position: 'center' },
-  { src: photo10, alt: 'Sibusiso and Zinhle dancing in the courtyard', position: 'center' },
-  { src: photo11, alt: 'Sibusiso and Zinhle framed by an archway', position: 'center' },
-  { src: photo12, alt: 'Sibusiso and Zinhle in the elegant Avianto reception lounge', position: 'center' },
+  { src: photo02, alt: 'Sibusiso and Zinhle together in the Avianto courtyard', position: 'center' },
+  { src: photo03, alt: 'Sibusiso and Zinhle beside the Avianto garden fountain', position: 'center' },
+  { src: photo04, alt: 'Sibusiso and Zinhle beneath the garden pergola', position: 'center' },
+  { src: photo05, alt: 'Sibusiso and Zinhle on the estate staircase', position: 'center' },
+  { src: photo06, alt: 'Sibusiso and Zinhle in the Avianto gardens', position: 'center' },
 ]
+
+const EMPTY_RSVP = { fullName: '', attendance: 'attending', partySize: '1', guestNames: '', dietary: '', message: '' }
+
+const wishDate = (value) => new Intl.DateTimeFormat('en-ZA', {
+  dateStyle: 'medium',
+  timeZone: 'Africa/Johannesburg',
+}).format(new Date(value))
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -118,12 +96,18 @@ function App() {
   const [rsvpOpen, setRsvpOpen] = useState(false)
   const [giftOpen, setGiftOpen] = useState(false)
   const [rsvpDone, setRsvpDone] = useState(false)
-  const [attendance, setAttendance] = useState('attending')
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [lightbox, setLightbox] = useState(false)
-  const [wishes, setWishes] = useState(initialWishes)
+  const [wishes, setWishes] = useState([])
+  const [schedule, setSchedule] = useState([])
+  const [contentError, setContentError] = useState('')
   const [wishForm, setWishForm] = useState({ name: '', message: '' })
   const [wishSent, setWishSent] = useState(false)
+  const [wishSubmitting, setWishSubmitting] = useState(false)
+  const [wishError, setWishError] = useState('')
+  const [rsvpForm, setRsvpForm] = useState(EMPTY_RSVP)
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false)
+  const [rsvpError, setRsvpError] = useState('')
   const audioRef = useRef(null)
   const autoScrollRef = useRef({ active: false, started: false, frame: null, resumeTimer: null, last: 0 })
   const touchY = useRef(null)
@@ -211,20 +195,59 @@ function App() {
     return () => observer.disconnect()
   }, [wishes])
 
+  useEffect(() => {
+    let active = true
+    const loadContent = async () => {
+      const [wishResult, scheduleResult] = await Promise.allSettled([getWishes(), getSchedule()])
+      if (!active) return
+      if (wishResult.status === 'fulfilled') setWishes(wishResult.value.wishes)
+      if (scheduleResult.status === 'fulfilled') setSchedule(scheduleResult.value.schedule)
+      if (wishResult.status === 'rejected' || scheduleResult.status === 'rejected') {
+        setContentError('Live wedding updates are temporarily unavailable. Please refresh shortly.')
+      }
+    }
+    loadContent()
+    return () => { active = false }
+  }, [])
+
   const changeSlide = (direction) => setGalleryIndex((index) => (index + direction + gallery.length) % gallery.length)
 
   const addCalendar = () => {
-    const event = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mabunda Wedding//EN', 'BEGIN:VEVENT', 'UID:mabunda-wedding-20271216@example.com', 'DTSTAMP:20261203T160000Z', 'DTSTART:20271216T100000Z', 'DTEND:20271216T160000Z', 'SUMMARY:Sibusiso & Zinhle Wedding', 'LOCATION:Avianto\\, 69 Driefontein Road\\, Muldersdrift', 'DESCRIPTION:Celebrate Sibusiso and Zinhle with 130 loved ones at Avianto.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+    const event = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mabunda Wedding//EN', 'BEGIN:VEVENT', 'UID:mabunda-wedding-20271216@example.com', 'DTSTAMP:20261203T160000Z', 'DTSTART:20271216T100000Z', 'DTEND:20271216T160000Z', 'SUMMARY:Sibusiso & Zinhle Wedding', 'LOCATION:Avianto\\, 69 Driefontein Road\\, Muldersdrift', 'DESCRIPTION:Celebrate Sibusiso and Zinhle at Avianto.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
     const url = URL.createObjectURL(new Blob([event], { type: 'text/calendar' }))
     const link = document.createElement('a'); link.href = url; link.download = 'sibusiso-and-zinhle-wedding.ics'; link.click(); URL.revokeObjectURL(url)
   }
 
-  const submitWish = (event) => {
+  const submitWish = async (event) => {
     event.preventDefault()
     if (!wishForm.name.trim() || !wishForm.message.trim()) return
-    setWishes([{ ...wishForm, date: 'Just now' }, ...wishes])
-    setWishForm({ name: '', message: '' }); setWishSent(true)
-    window.setTimeout(() => setWishSent(false), 3500)
+    setWishSubmitting(true)
+    setWishError('')
+    try {
+      const result = await createWish(wishForm)
+      setWishes((current) => [result.wish, ...current])
+      setWishForm({ name: '', message: '' })
+      setWishSent(true)
+      window.setTimeout(() => setWishSent(false), 3500)
+    } catch (requestError) {
+      setWishError(requestError.message)
+    } finally {
+      setWishSubmitting(false)
+    }
+  }
+
+  const submitRsvp = async (event) => {
+    event.preventDefault()
+    setRsvpSubmitting(true)
+    setRsvpError('')
+    try {
+      await createRsvp(rsvpForm)
+      setRsvpDone(true)
+    } catch (requestError) {
+      setRsvpError(requestError.message)
+    } finally {
+      setRsvpSubmitting(false)
+    }
   }
 
   return (
@@ -243,7 +266,7 @@ function App() {
 
       <section className="invitation-section page-section" id="invitation">
         <Floral className="corner-floral top-left" /><Floral className="corner-floral bottom-right" />
-        <div className="invitation-card reveal"><span className="tiny-label">You are warmly invited</span><h2>To celebrate our love</h2><p className="script-copy">With grateful hearts, we invite you to witness the beginning of our forever and share in a day filled with joy, family and 130 loved ones.</p><div className="names-lockup"><strong>Sibusiso Mabunda</strong><em>&amp;</em><strong>Zinhle Mabunda</strong></div><div className="date-lockup"><span>Thursday</span><strong>16</strong><span>December<br />2027</span></div><p className="time-copy">From twelve o’clock in the afternoon<br />until six o’clock in the evening</p><button className="button button-primary" onClick={() => setRsvpOpen(true)}>RSVP to our day</button></div>
+        <div className="invitation-card reveal"><span className="tiny-label">You are warmly invited</span><h2>To celebrate our love</h2><p className="script-copy">With grateful hearts, we invite you to witness the beginning of our forever and share in a day filled with joy, family and love.</p><div className="names-lockup"><strong>Sibusiso Mabunda</strong><em>&amp;</em><strong>Zinhle Mabunda</strong></div><div className="date-lockup"><span>Thursday</span><strong>16</strong><span>December<br />2027</span></div><p className="time-copy">From twelve o’clock in the afternoon<br />until six o’clock in the evening</p><button className="button button-primary" onClick={() => setRsvpOpen(true)}>RSVP to our day</button></div>
       </section>
 
       <section className="story-section page-section"><div className="story-photo reveal"><img src={photo04} alt="Sibusiso and Zinhle sharing a moment beside the Avianto fountain" /><span>Our next chapter</span></div><div className="story-copy reveal"><SectionTitle eyebrow="A love worth celebrating">Our forever begins</SectionTitle><p>Every journey has a moment that changes everything. Ours was built in laughter, patience, friendship and a thousand ordinary days that became extraordinary together.</p><blockquote>“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></blockquote><p>Now, surrounded by the people who shaped us, we cannot wait to say “I do”.</p></div></section>
@@ -254,19 +277,19 @@ function App() {
 
       <section className="gallery-section page-section"><SectionTitle eyebrow="A glimpse of us">Our gallery</SectionTitle><div className="gallery-shell reveal"><button className="gallery-arrow left" onClick={() => changeSlide(-1)} aria-label="Previous image"><Icon name="chevronLeft" size={28} /></button><button className="gallery-image" onClick={() => setLightbox(true)} aria-label="Open image full screen"><img src={gallery[galleryIndex].src} style={{ objectPosition: gallery[galleryIndex].position }} alt={gallery[galleryIndex].alt} /><span>Tap to view</span></button><button className="gallery-arrow right" onClick={() => changeSlide(1)} aria-label="Next image"><Icon name="chevronRight" size={28} /></button><div className="gallery-thumbs">{gallery.map((image, index) => <button className={index === galleryIndex ? 'active' : ''} onClick={() => setGalleryIndex(index)} key={index}><img src={image.src} alt="" style={{ objectPosition: image.position }} /></button>)}</div><p>{String(galleryIndex + 1).padStart(2, '0')} <i /> {String(gallery.length).padStart(2, '0')}</p></div></section>
 
-      <section className="venue-section page-section"><div className="venue-copy reveal"><SectionTitle eyebrow="A village made in heaven">Avianto</SectionTitle><p>Our celebration brings 130 of our favourite people together at Avianto, a lush village-style estate in Muldersdrift.</p><div className="venue-facts"><span><strong>130</strong> loved ones</span><span><strong>Thursday</strong> 16 December</span></div><address>69 Driefontein Road<br />Muldersdrift, Gauteng</address><div className="venue-contact"><a href="tel:+27116683000">011 668 3000</a><a href="mailto:info@avianto.co.za">info@avianto.co.za</a><a href="https://avianto.co.za" target="_blank" rel="noreferrer">avianto.co.za</a><a href="https://www.instagram.com/avianto_weddings_celebrations/" target="_blank" rel="noreferrer">@avianto_weddings_celebrations</a></div><a className="button button-primary" href="https://www.google.com/maps/dir/?api=1&destination=Avianto%2C+69+Driefontein+Road%2C+Muldersdrift" target="_blank" rel="noreferrer"><Icon name="pin" /> Get directions</a></div><div className="venue-media reveal"><div className="venue-photo"><img src={aviantoVenue} alt="Aerial view and contact details for Avianto in Muldersdrift" /></div><div className="map-wrap"><iframe title="Map to Avianto" src="https://www.google.com/maps?q=Avianto,+69+Driefontein+Road,+Muldersdrift&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></div></section>
+      <section className="venue-section page-section"><div className="venue-copy reveal"><SectionTitle eyebrow="A village made in heaven">Avianto</SectionTitle><p>Our celebration takes place at Avianto, a lush village-style estate in Muldersdrift where we will begin our forever surrounded by the people we love.</p><div className="venue-facts"><span><strong>12:00</strong> guest arrival</span><span><strong>Thursday</strong> 16 December</span></div><address>69 Driefontein Road<br />Muldersdrift, Gauteng</address><div className="venue-contact"><a href="tel:+27116683000">011 668 3000</a><a href="mailto:info@avianto.co.za">info@avianto.co.za</a><a href="https://avianto.co.za" target="_blank" rel="noreferrer">avianto.co.za</a><a href="https://www.instagram.com/avianto_weddings_celebrations/" target="_blank" rel="noreferrer">@avianto_weddings_celebrations</a></div><a className="button button-primary" href="https://www.google.com/maps/dir/?api=1&destination=Avianto%2C+69+Driefontein+Road%2C+Muldersdrift" target="_blank" rel="noreferrer"><Icon name="pin" /> Get directions</a></div><div className="venue-media reveal"><div className="venue-photo"><img src={aviantoVenue} alt="Aerial view and contact details for Avianto in Muldersdrift" /></div><div className="map-wrap"><iframe title="Map to Avianto" src="https://www.google.com/maps?q=Avianto,+69+Driefontein+Road,+Muldersdrift&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></div></section>
 
-      <section className="schedule-section page-section"><SectionTitle eyebrow="From arrival to farewell">Order of the day</SectionTitle><div className="timeline">{schedule.map(([time, item], index) => <div className="timeline-item reveal" key={time}><time>{time}</time><i><span>{index + 1}</span></i><p>{item}</p></div>)}</div></section>
+      <section className="schedule-section page-section"><SectionTitle eyebrow="From arrival to farewell">Order of the day</SectionTitle><div className="timeline">{schedule.map((item, index) => <div className="timeline-item reveal" key={item.id}><time>{item.time}</time><i><span>{index + 1}</span></i><p>{item.title}</p></div>)}{!schedule.length && <p className="data-message">The programme will appear here as soon as it is available.</p>}</div></section>
 
-      <section className="guestbook-section page-section"><Floral className="corner-floral guest-floral" /><SectionTitle eyebrow="Leave a little love">Guestbook</SectionTitle><div className="guestbook-layout"><form className="wish-form reveal" onSubmit={submitWish}><h3>Write us a message</h3><label>Your name<input value={wishForm.name} onChange={(e) => setWishForm({ ...wishForm, name: e.target.value })} placeholder="e.g. Naledi Mokoena" required /></label><label>Your wishes<textarea value={wishForm.message} onChange={(e) => setWishForm({ ...wishForm, message: e.target.value })} placeholder="Share a memory, blessing or piece of advice…" rows="5" required /></label><button className="button button-primary" type="submit"><Icon name="send" size={18} /> Send wishes</button>{wishSent && <p className="form-success">Your message has been added with love.</p>}</form><div className="wishes-list">{wishes.map((wish, index) => <article className="wish-card reveal" key={`${wish.name}-${index}`}><Icon name="heart" size={15} /><p>“{wish.message}”</p><footer><strong>{wish.name}</strong><time>{wish.date}</time></footer></article>)}</div></div></section>
+      <section className="guestbook-section page-section"><Floral className="corner-floral guest-floral" /><SectionTitle eyebrow="Leave a little love">Guestbook</SectionTitle>{contentError && <p className="data-message" role="status">{contentError}</p>}<div className="guestbook-layout"><form className="wish-form reveal" onSubmit={submitWish}><h3>Write us a message</h3><label>Your name<input value={wishForm.name} onChange={(e) => setWishForm({ ...wishForm, name: e.target.value })} placeholder="e.g. Naledi Mokoena" maxLength="100" required /></label><label>Your wishes<textarea value={wishForm.message} onChange={(e) => setWishForm({ ...wishForm, message: e.target.value })} placeholder="Share a memory, blessing or piece of advice…" rows="5" maxLength="1000" required /></label><button className="button button-primary" type="submit" disabled={wishSubmitting}><Icon name="send" size={18} /> {wishSubmitting ? 'Sending…' : 'Send wishes'}</button>{wishSent && <p className="form-success" role="status">Your message has been added with love.</p>}{wishError && <p className="form-error" role="alert">{wishError}</p>}</form><div className="wishes-list">{wishes.length ? wishes.map((wish) => <article className="wish-card reveal" key={wish.id}><Icon name="heart" size={15} /><p>“{wish.message}”</p><footer><strong>{wish.name}</strong><time>{wishDate(wish.created_at)}</time></footer></article>) : <p className="data-message">Be the first to leave Sibusiso and Zinhle a message.</p>}</div></div></section>
 
-      <section className="gift-section page-section"><div className="gift-box reveal" onClick={() => setGiftOpen(true)} role="button" tabIndex="0" onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setGiftOpen(true)}><div className="gift-lid"><span /></div><div className="gift-base"><span /></div><i className="gift-bow left" /><i className="gift-bow right" /><Icon name="gift" size={36} /></div><div className="gift-copy reveal"><SectionTitle eyebrow="Your presence is our present">A note on gifts</SectionTitle><p>Celebrating with you is the greatest gift we could ask for. Should you wish to bless our new chapter, tap the gift box for our honeymoon fund details.</p><button className="text-button" onClick={() => setGiftOpen(true)}>Open the gift box</button></div></section>
+      <section className="gift-section page-section"><div className="gift-box reveal" onClick={() => setGiftOpen(true)} role="button" tabIndex="0" onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setGiftOpen(true)}><div className="gift-lid"><span /></div><div className="gift-base"><span /></div><i className="gift-bow left" /><i className="gift-bow right" /><Icon name="gift" size={36} /></div><div className="gift-copy reveal"><SectionTitle eyebrow="Your presence is our present">A note on gifts</SectionTitle><p>Celebrating with you is the greatest gift we could ask for. Should you wish to bless our new chapter, tap the gift box for our contribution details.</p><button className="text-button" onClick={() => setGiftOpen(true)}>Open the gift box</button></div></section>
 
       <footer className="site-footer"><Floral className="footer-floral" /><p>With love</p><h2>Sibusiso <em>&amp;</em> Zinhle</h2><span>16 December 2027 · Avianto, Muldersdrift</span><div className="footer-heart"><Icon name="heart" size={14} /></div></footer>
 
-      <Modal open={rsvpOpen} onClose={() => { setRsvpOpen(false); setRsvpDone(false) }} className="rsvp-modal">{!rsvpDone ? <><span className="tiny-label">We hope you can join us</span><h2>Confirm your attendance</h2><p>Please RSVP for our 130-guest celebration by 30 November 2027.</p><form onSubmit={(event) => { event.preventDefault(); setRsvpDone(true) }}><label>Full name<input placeholder="Your full name" required /></label><fieldset><legend>Will you be joining us?</legend><button type="button" className={attendance === 'attending' ? 'selected' : ''} onClick={() => setAttendance('attending')}>Joyfully accepts</button><button type="button" className={attendance === 'declined' ? 'selected' : ''} onClick={() => setAttendance('declined')}>Regretfully declines</button></fieldset>{attendance === 'attending' && <><label>Number of guests<select defaultValue="1"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Dietary requirements<textarea rows="2" placeholder="Let us know how we can take care of you" /></label></>}<button className="button button-primary" type="submit">Send RSVP</button></form></> : <div className="modal-success"><Icon name="heart" size={34} /><h2>{attendance === 'attending' ? 'We cannot wait to celebrate with you!' : 'Thank you for letting us know'}</h2><p>{attendance === 'attending' ? 'Your RSVP has been received for this demo.' : 'You will be dearly missed.'}</p><button className="button button-primary" onClick={() => setRsvpOpen(false)}>Close</button></div>}</Modal>
+      <Modal open={rsvpOpen} onClose={() => { setRsvpOpen(false); setRsvpDone(false); setRsvpError('') }} className="rsvp-modal">{!rsvpDone ? <><span className="tiny-label">We hope you can join us</span><h2>Confirm your attendance</h2><p>Please RSVP by 30 November 2027.</p><form onSubmit={submitRsvp}><label>Main guest’s full name<input value={rsvpForm.fullName} onChange={(event) => setRsvpForm({ ...rsvpForm, fullName: event.target.value })} placeholder="Your full name" maxLength="120" required /></label><fieldset><legend>Will you be joining us?</legend><button type="button" className={rsvpForm.attendance === 'attending' ? 'selected' : ''} onClick={() => setRsvpForm({ ...rsvpForm, attendance: 'attending' })}>Joyfully accepts</button><button type="button" className={rsvpForm.attendance === 'declined' ? 'selected' : ''} onClick={() => setRsvpForm({ ...rsvpForm, attendance: 'declined' })}>Regretfully declines</button></fieldset>{rsvpForm.attendance === 'attending' ? <><label>Total people in your party, including you<select value={rsvpForm.partySize} onChange={(event) => setRsvpForm({ ...rsvpForm, partySize: event.target.value })}>{Array.from({ length: 10 }, (_, index) => <option key={index + 1}>{index + 1}</option>)}</select></label><label>Who are you coming with? {Number(rsvpForm.partySize) === 1 && <small>(Optional if attending alone)</small>}<textarea value={rsvpForm.guestNames} onChange={(event) => setRsvpForm({ ...rsvpForm, guestNames: event.target.value })} rows="2" maxLength="500" placeholder="Please list the full names of everyone joining you" required={Number(rsvpForm.partySize) > 1} /></label><label>Dietary requirements<textarea value={rsvpForm.dietary} onChange={(event) => setRsvpForm({ ...rsvpForm, dietary: event.target.value })} rows="2" maxLength="500" placeholder="Let us know how we can take care of you" /></label></> : <label>Leave us a message <small>(Optional)</small><textarea value={rsvpForm.message} onChange={(event) => setRsvpForm({ ...rsvpForm, message: event.target.value })} rows="3" maxLength="1000" placeholder="Send Sibusiso and Zinhle a note" /></label>}{rsvpError && <p className="form-error" role="alert">{rsvpError}</p>}<button className="button button-primary" type="submit" disabled={rsvpSubmitting}>{rsvpSubmitting ? 'Sending…' : 'Send RSVP'}</button></form></> : <div className="modal-success"><Icon name="heart" size={34} /><h2>{rsvpForm.attendance === 'attending' ? 'We cannot wait to celebrate with you!' : 'Thank you for letting us know'}</h2><p>{rsvpForm.attendance === 'attending' ? 'Your RSVP has been received.' : 'You will be dearly missed.'}</p><button className="button button-primary" onClick={() => { setRsvpOpen(false); setRsvpDone(false); setRsvpForm(EMPTY_RSVP) }}>Close</button></div>}</Modal>
 
-      <Modal open={giftOpen} onClose={() => setGiftOpen(false)} className="gift-modal"><span className="tiny-label">With our heartfelt thanks</span><h2>Honeymoon fund</h2><p>Your presence is more than enough. For those who have asked, these are placeholder details for the demo.</p><div className="bank-card"><Icon name="gift" size={28} /><div><span>Account holder</span><strong>S &amp; Z Mabunda</strong></div><div><span>Bank</span><strong>Demo Bank SA</strong></div><div><span>Account number</span><strong>000 000 0000</strong></div><div><span>Reference</span><strong>Your name</strong></div></div><small>Please do not make a real payment — demo details only.</small></Modal>
+      <Modal open={giftOpen} onClose={() => setGiftOpen(false)} className="gift-modal"><span className="tiny-label">With our heartfelt thanks</span><h2>Gift contributions</h2><p>Your presence is more than enough. For those who have asked, you are welcome to use the details below.</p><div className="bank-card"><Icon name="gift" size={28} /><div><span>Bank</span><strong>Capitec</strong></div><div><span>Account type</span><strong>Savings</strong></div><div><span>Account number</span><strong>2027855439</strong></div><div><span>Branch code</span><strong>470010</strong></div><div><span>Phone number</span><strong>+27 81 382 3331</strong></div><div><span>Reference</span><strong>Your name</strong></div></div><small>Thank you for celebrating this new chapter with us.</small></Modal>
 
       <Modal open={lightbox} onClose={() => setLightbox(false)} className="lightbox"><button className="gallery-arrow left" onClick={() => changeSlide(-1)} aria-label="Previous image"><Icon name="chevronLeft" size={30} /></button><img src={gallery[galleryIndex].src} alt={gallery[galleryIndex].alt} /><button className="gallery-arrow right" onClick={() => changeSlide(1)} aria-label="Next image"><Icon name="chevronRight" size={30} /></button></Modal>
     </main>

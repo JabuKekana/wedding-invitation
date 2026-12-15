@@ -1,16 +1,38 @@
-# React + Vite
+# Sibusiso & Zinhle Wedding Invitation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Vite + React frontend with a Cloudflare Worker and D1 database for RSVPs, well wishes, the editable order of the day, and the password-protected admin dashboard.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 1. Start the API
 
-## React Compiler
+```sh
+cd worker
+npm install
+cp .dev.vars.example .dev.vars
+npm run db:migrate:local
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Replace the example values in `worker/.dev.vars` before signing into the admin page.
 
-## Expanding the ESLint configuration
+### 2. Start the frontend
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In another terminal:
+
+```sh
+npm install
+npm run dev
+```
+
+Open the invitation at `http://localhost:5173` and the admin dashboard at `http://localhost:5173/admin`. Vite proxies `/api` to the local Worker on port 8787.
+
+## Production
+
+1. Apply the D1 migrations with `npm run db:migrate:remote` from `worker/`.
+2. Configure Worker secrets with `npx wrangler secret put ADMIN_PASSWORD` and `npx wrangler secret put ADMIN_SESSION_SECRET`.
+3. Set `ALLOWED_ORIGIN` to the deployed frontend origin.
+4. Deploy the Worker with `npm run deploy`.
+5. Set frontend `VITE_API_URL` to the deployed Worker URL, then build and deploy the frontend.
+
+Do not commit `.dev.vars` or production credentials.

@@ -2,19 +2,19 @@
 
 :root {
   font-family: 'Montserrat', sans-serif;
-  color: #4a4639;
-  background: #f8f4ea;
+  color: #3d493f;
+  background: #f4f8f1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ivory: #f8f4ea;
-  --paper: #fffdf7;
-  --sage: #768060;
-  --deep-sage: #4f5944;
-  --gold: #b98a4d;
-  --bronze: #8f6333;
-  --ink: #343428;
-  --line: rgba(185, 138, 77, .32);
+  --ivory: #f4f8f1;
+  --paper: #ffffff;
+  --sage: #9aaa8e;
+  --deep-sage: #5a6d52;
+  --gold: #94a587;
+  --bronze: #6d8064;
+  --ink: #354238;
+  --line: rgba(119, 143, 103, .3);
 }
 
 * { box-sizing: border-box; }
